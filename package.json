@@ -1,5 +1,6 @@
 {
-  "name": "advanced-pixel-resolution-calculator",
+  "name": "advanced-pixel-resolution-calculator-lite",
+  "productName": "Advanced-Pixel-Resolution-Calculator (lite)",
   "private": true,
   "version": "1.0.0",
   "description": "A lightweight, offline utility for planning image dimensions and preparing reference images for image-generation workflows.",

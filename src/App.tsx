@@ -13,9 +13,9 @@ import {
 
 type ActiveTab = 'calculator' | 'reference' | 'matrix' | 'saved';
 
-const STORAGE_PRESETS_KEY = 'aprc_saved_presets_v1';
-const STORAGE_STATE_KEY = 'aprc_workspace_state_v1';
-const STORAGE_THEME_KEY = 'aprc_theme_v1';
+const STORAGE_PRESETS_KEY = 'aprc_lite_saved_presets_v1';
+const STORAGE_STATE_KEY = 'aprc_lite_workspace_state_v1';
+const STORAGE_THEME_KEY = 'aprc_lite_theme_v1';
 
 function loadSavedPresets(): SavedResolution[] {
   try {
@@ -148,9 +148,9 @@ export function App() {
               e.preventDefault();
               setActiveTab('calculator');
             }}
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+            className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
-            Pixel Resolution Calculator
+            Advanced-Pixel-Resolution-Calculator (lite)
           </a>
 
           {/* Zone 2: Single-line Nav Links */}
@@ -299,7 +299,7 @@ export function App() {
 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>Advanced Pixel Resolution Calculator · Offline Browser Utility</span>
+          <span>Advanced-Pixel-Resolution-Calculator (lite) · Offline Utility</span>
           <span>All image processing runs locally via HTML5 Canvas</span>
         </div>
       </footer>

@@ -1,13 +1,15 @@
-appId: com.farshadbht.pixelresolutioncalculator
-productName: Advanced Pixel Resolution Calculator
+appId: com.farshadbht.pixelresolutioncalculator.lite
+productName: "Advanced-Pixel-Resolution-Calculator (lite)"
 electronVersion: "35.1.5"
 directories:
   output: release
 files:
   - dist/**/*
   - electron/**/*
+  - build/**/*
   - package.json
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
@@ -19,9 +21,13 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Advanced Pixel Resolution Calculator
-  artifactName: Advanced-Pixel-Resolution-Calculator-Setup-${version}.${ext}
+  shortcutName: "Advanced-Pixel-Resolution-Calculator (lite)"
+  uninstallDisplayName: "Advanced-Pixel-Resolution-Calculator (lite)"
+  artifactName: "Advanced-Pixel-Resolution-Calculator-(lite)-Setup-${version}.${ext}"
 portable:
-  artifactName: Advanced-Pixel-Resolution-Calculator-Portable-${version}.${ext}
+  artifactName: "Advanced-Pixel-Resolution-Calculator-(lite)-Portable-${version}.${ext}"
