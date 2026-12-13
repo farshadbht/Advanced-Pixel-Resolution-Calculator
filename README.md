@@ -1,6 +1,6 @@
-# Lite-Pixel-Resolution-Calculator
+# Graphic Toolbox
 
-A lightweight, offline utility for planning image dimensions and preparing reference images for image-generation workflows.
+An offline desktop and web utility for planning image dimensions, preparing reference images, batch cropping/resizing, and converting image formats (including WebP and AVIF) locally.
 
 ## Local Development
 

@@ -1,4 +1,4 @@
-name: Build Advanced-Pixel-Resolution-Calculator (lite) (.exe)
+name: Build Graphic Toolbox (.exe)
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
       - name: Upload Windows .exe artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: advanced-pixel-resolution-calculator-lite-exe
+          name: graphic-toolbox-windows-exe
           path: release/*.exe
           if-no-files-found: error
 

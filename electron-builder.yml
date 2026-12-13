@@ -1,5 +1,5 @@
-appId: com.farshadbht.pixelresolutioncalculator.lite
-productName: "Advanced-Pixel-Resolution-Calculator (lite)"
+appId: com.graphictoolbox.app
+productName: "Graphic Toolbox"
 electronVersion: "35.1.5"
 directories:
   output: release
@@ -26,8 +26,8 @@ nsis:
   installerHeaderIcon: build/icon.ico
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: "Advanced-Pixel-Resolution-Calculator (lite)"
-  uninstallDisplayName: "Advanced-Pixel-Resolution-Calculator (lite)"
-  artifactName: "Advanced-Pixel-Resolution-Calculator-(lite)-Setup-${version}.${ext}"
+  shortcutName: "Graphic Toolbox"
+  uninstallDisplayName: "Graphic Toolbox"
+  artifactName: "Graphic-Toolbox-Setup-${version}.${ext}"
 portable:
-  artifactName: "Advanced-Pixel-Resolution-Calculator-(lite)-Portable-${version}.${ext}"
+  artifactName: "Graphic-Toolbox-Portable-${version}.${ext}"

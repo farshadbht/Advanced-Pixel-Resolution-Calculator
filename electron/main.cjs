@@ -1,8 +1,8 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
 
-app.setAppUserModelId('com.farshadbht.pixelresolutioncalculator.lite');
-app.setName('Advanced-Pixel-Resolution-Calculator (lite)');
+app.setAppUserModelId('com.graphictoolbox.app');
+app.setName('Graphic Toolbox');
 
 function createMainWindow() {
   const iconPath = path.join(
@@ -17,7 +17,7 @@ function createMainWindow() {
     height: 860,
     minWidth: 960,
     minHeight: 680,
-    title: 'Advanced-Pixel-Resolution-Calculator (lite)',
+    title: 'Graphic Toolbox',
     icon: iconPath,
     autoHideMenuBar: true,
     backgroundColor: '#020617',

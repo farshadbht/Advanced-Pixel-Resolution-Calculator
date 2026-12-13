@@ -15,27 +15,6 @@ export interface ResolutionPreset {
   note: string;
 }
 
-export interface SavedResolution {
-  id: string;
-  name: string;
-  width: number;
-  height: number;
-  step: GridMultiple;
-  createdAt: number;
-}
-
-export interface ScaleMatrixRow {
-  id: string;
-  label: string;
-  kind: 'scale' | 'megapixel';
-  width: number;
-  height: number;
-  megapixels: number;
-  latentGrid: string;
-  aspectDeltaPct: number;
-  vramMb: number;
-}
-
 export const GRID_MULTIPLES: GridMultiple[] = [1, 8, 16, 32, 64, 128];
 
 export const RESOLUTION_PRESETS: ResolutionPreset[] = [
@@ -198,53 +177,4 @@ export function estimateBufferMb(width: number, height: number): { rgba8Mb: numb
   const latentTokens = (width / 8) * (height / 8);
   const fp16LatentMb = (latentTokens * 16 * 2) / (1024 * 1024);
   return { rgba8Mb, fp16LatentMb };
-}
-
-export function buildScaleMatrix(
-  width: number,
-  height: number,
-  step: GridMultiple
-): ScaleMatrixRow[] {
-  const ratio = width / Math.max(1, height);
-  const scales = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-
-  const rows: ScaleMatrixRow[] = scales.map((factor) => {
-    const w = snapToMultiple(width * factor, step);
-    const h = snapToMultiple(height * factor, step);
-    const candRatio = w / h;
-    const aspectDeltaPct = (Math.abs(candRatio - ratio) / ratio) * 100;
-    const { rgba8Mb } = estimateBufferMb(w, h);
-    return {
-      id: `scale-${factor}`,
-      label: `${factor}× Scale`,
-      kind: 'scale',
-      width: w,
-      height: h,
-      megapixels: (w * h) / 1_000_000,
-      latentGrid: `${(w / 8).toFixed(w % 8 === 0 ? 0 : 1)} × ${(h / 8).toFixed(h % 8 === 0 ? 0 : 1)}`,
-      aspectDeltaPct,
-      vramMb: rgba8Mb,
-    };
-  });
-
-  const mpTiers = [0.26, 0.5, 1.0, 1.5, 2.0, 4.0];
-  for (const mp of mpTiers) {
-    const solved = solveDimensionsForMegapixels(ratio, mp, step);
-    const candRatio = solved.width / solved.height;
-    const aspectDeltaPct = (Math.abs(candRatio - ratio) / ratio) * 100;
-    const { rgba8Mb } = estimateBufferMb(solved.width, solved.height);
-    rows.push({
-      id: `mp-${mp}`,
-      label: `${mp.toFixed(2)} MP Target`,
-      kind: 'megapixel',
-      width: solved.width,
-      height: solved.height,
-      megapixels: (solved.width * solved.height) / 1_000_000,
-      latentGrid: `${(solved.width / 8).toFixed(solved.width % 8 === 0 ? 0 : 1)} × ${(solved.height / 8).toFixed(solved.height % 8 === 0 ? 0 : 1)}`,
-      aspectDeltaPct,
-      vramMb: rgba8Mb,
-    });
-  }
-
-  return rows;
 }

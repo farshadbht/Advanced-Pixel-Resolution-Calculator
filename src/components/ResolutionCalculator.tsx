@@ -33,7 +33,7 @@ interface ResolutionCalculatorProps {
   onChangeDimensions: (width: number, height: number) => void;
   onChangeStep: (step: GridMultiple) => void;
   onToggleLockRatio: () => void;
-  onSavePreset: (name: string) => void;
+  onSavePreset?: (name: string) => void;
   onJumpToPrep: () => void;
 }
 
@@ -156,6 +156,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
 
   const handleQuickSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!onSavePreset) return;
     const fallbackName = `${nearestRatio.label} (${width}×${height})`;
     onSavePreset(presetNameInput.trim() || fallbackName);
     setPresetNameInput('');
@@ -638,22 +639,24 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleQuickSave} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={presetNameInput}
-                onChange={(e) => setPresetNameInput(e.target.value)}
-                placeholder={`Preset label (e.g. Character ${width}×${height})`}
-                className="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
-              >
-                {savedNotice ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                <span>{savedNotice ? 'Saved' : 'Save'}</span>
-              </button>
-            </form>
+            {onSavePreset && (
+              <form onSubmit={handleQuickSave} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={presetNameInput}
+                  onChange={(e) => setPresetNameInput(e.target.value)}
+                  placeholder={`Preset label (e.g. Character ${width}×${height})`}
+                  className="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  {savedNotice ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                  <span>{savedNotice ? 'Saved' : 'Save'}</span>
+                </button>
+              </form>
+            )}
 
             <button
               type="button"

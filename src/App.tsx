@@ -1,32 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Moon, Sun } from 'lucide-react';
+import { SplashScreen } from './components/SplashScreen';
 import { ResolutionCalculator } from './components/ResolutionCalculator';
 import { ReferenceImageStudio } from './components/ReferenceImageStudio';
-import { ScaleMatrixView } from './components/ScaleMatrixView';
-import { SavedPresetsView } from './components/SavedPresetsView';
+import { CropResizeStudio } from './components/CropResizeStudio';
+import { FormatConverterStudio } from './components/FormatConverterStudio';
 import {
   GridMultiple,
-  SavedResolution,
   getMaxAlignmentMultiple,
   getNearestStandardRatio,
 } from './utils/resolutionMath';
 
-type ActiveTab = 'calculator' | 'reference' | 'matrix' | 'saved';
+type ActiveTab = 'calculator' | 'reference' | 'crop-resize' | 'converter';
 
-const STORAGE_PRESETS_KEY = 'aprc_lite_saved_presets_v1';
-const STORAGE_STATE_KEY = 'aprc_lite_workspace_state_v1';
-const STORAGE_THEME_KEY = 'aprc_lite_theme_v1';
-
-function loadSavedPresets(): SavedResolution[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_PRESETS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+const STORAGE_STATE_KEY = 'graphic_toolbox_workspace_state_v1';
+const STORAGE_THEME_KEY = 'graphic_toolbox_theme_v1';
 
 function loadInitialDimensions(): { width: number; height: number; step: GridMultiple } {
   try {
@@ -45,12 +33,12 @@ function loadInitialDimensions(): { width: number; height: number; step: GridMul
 
 export function App() {
   const initialDims = useMemo(() => loadInitialDimensions(), []);
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('calculator');
   const [width, setWidth] = useState<number>(initialDims.width);
   const [height, setHeight] = useState<number>(initialDims.height);
   const [step, setStep] = useState<GridMultiple>(initialDims.step);
   const [lockRatio, setLockRatio] = useState<boolean>(false);
-  const [savedPresets, setSavedPresets] = useState<SavedResolution[]>(() => loadSavedPresets());
   const [copiedHeader, setCopiedHeader] = useState(false);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -86,33 +74,9 @@ export function App() {
     }
   }, [width, height, step]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(savedPresets));
-    } catch {
-      // Ignore storage error
-    }
-  }, [savedPresets]);
-
   const handleChangeDimensions = (nextW: number, nextH: number) => {
     setWidth(nextW);
     setHeight(nextH);
-  };
-
-  const handleSavePreset = (name: string) => {
-    const entry: SavedResolution = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name,
-      width,
-      height,
-      step,
-      createdAt: Date.now(),
-    };
-    setSavedPresets((prev) => [entry, ...prev]);
-  };
-
-  const handleDeletePreset = (id: string) => {
-    setSavedPresets((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleCopyHeaderDims = async () => {
@@ -125,6 +89,10 @@ export function App() {
     }
   };
 
+  if (showSplash) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
+  }
+
   const megapixels = ((width * height) / 1_000_000).toFixed(2);
   const nearestRatio = getNearestStandardRatio(width, height).label;
   const maxAlign = getMaxAlignmentMultiple(width, height);
@@ -132,8 +100,8 @@ export function App() {
   const navItems: { id: ActiveTab; label: string }[] = [
     { id: 'calculator', label: 'Calculator' },
     { id: 'reference', label: 'Reference Prep' },
-    { id: 'matrix', label: 'Scale Matrix' },
-    { id: 'saved', label: `Saved (${savedPresets.length})` },
+    { id: 'crop-resize', label: 'Crop/Resize' },
+    { id: 'converter', label: 'Converter' },
   ];
 
   return (
@@ -148,9 +116,9 @@ export function App() {
               e.preventDefault();
               setActiveTab('calculator');
             }}
-            className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
-            Advanced-Pixel-Resolution-Calculator (lite)
+            Graphic Toolbox
           </a>
 
           {/* Zone 2: Single-line Nav Links */}
@@ -255,7 +223,6 @@ export function App() {
             onChangeDimensions={handleChangeDimensions}
             onChangeStep={setStep}
             onToggleLockRatio={() => setLockRatio((v) => !v)}
-            onSavePreset={handleSavePreset}
             onJumpToPrep={() => setActiveTab('reference')}
           />
         )}
@@ -269,38 +236,23 @@ export function App() {
           />
         )}
 
-        {activeTab === 'matrix' && (
-          <ScaleMatrixView
-            width={width}
-            height={height}
-            step={step}
-            onApplyDimensions={(w, h) => {
-              handleChangeDimensions(w, h);
-            }}
+        {activeTab === 'crop-resize' && (
+          <CropResizeStudio
+            calculatorWidth={width}
+            calculatorHeight={height}
+            calculatorStep={step}
           />
         )}
 
-        {activeTab === 'saved' && (
-          <SavedPresetsView
-            presets={savedPresets}
-            currentWidth={width}
-            currentHeight={height}
-            currentStep={step}
-            onSaveCurrent={handleSavePreset}
-            onApplyPreset={(preset) => {
-              setStep(preset.step);
-              handleChangeDimensions(preset.width, preset.height);
-              setActiveTab('calculator');
-            }}
-            onDeletePreset={handleDeletePreset}
-          />
+        {activeTab === 'converter' && (
+          <FormatConverterStudio defaultGridStep={step} />
         )}
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2">
-          <span>Advanced-Pixel-Resolution-Calculator (lite) · Offline Utility</span>
-          <span>All image processing runs locally via HTML5 Canvas</span>
+          <span>Graphic Toolbox · Offline Utility</span>
+          <span>designed by : Kasra Eskandari</span>
         </div>
       </footer>
     </div>
