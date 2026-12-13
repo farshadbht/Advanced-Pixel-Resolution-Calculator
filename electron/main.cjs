@@ -8,7 +8,7 @@ function createMainWindow() {
   const iconPath = path.join(
     __dirname,
     '..',
-    'build',
+    'assets',
     process.platform === 'win32' ? 'icon.ico' : 'icon.png'
   );
 
