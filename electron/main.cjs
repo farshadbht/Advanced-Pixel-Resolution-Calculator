@@ -5,8 +5,8 @@ const path = require('path');
 app.setAppUserModelId('com.graphictoolbox.app');
 app.setName('Graphic Toolbox');
 
-const BASE_WIDTH = 1380;
-const BASE_HEIGHT = 840;
+const BASE_WIDTH = 1320;
+const BASE_HEIGHT = 800;
 
 let mainWindow = null;
 let splashWindow = null;

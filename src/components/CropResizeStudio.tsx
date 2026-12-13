@@ -277,8 +277,8 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
   useEffect(() => {
     const updateSize = () => {
       if (!activeImage || !cropViewportRef.current) return;
-      const maxW = Math.max(260, cropViewportRef.current.clientWidth - 32);
-      const maxH = 440;
+      const maxW = Math.max(260, cropViewportRef.current.clientWidth - 28);
+      const maxH = 380;
       const scale = Math.min(maxW / activeImage.width, maxH / activeImage.height, 1);
       setViewportBox({
         width: Math.max(120, Math.round(activeImage.width * scale)),
@@ -511,12 +511,12 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
   }, [activeImage, cropRect, viewportBox]);
 
   return (
-    <div className="grid grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-5 items-start">
       {/* Left: Interactive Crop/Pad Canvas or Batch Queue */}
-      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Crop & Resize Studio
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -613,7 +613,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 void handleFilesAdded(e.dataTransfer.files);
               }
             }}
-            className={`mt-5 rounded-xl border-2 border-dashed p-12 text-center transition-colors ${
+            className={`mt-3 rounded-xl border-2 border-dashed p-10 h-[430px] flex items-center justify-center text-center transition-colors ${
               isDragOver
                 ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/30'
                 : 'border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/50'
@@ -655,14 +655,14 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
             </div>
           </div>
         ) : inputMode === 'single' && activeImage ? (
-          <div className="mt-5 space-y-4">
+          <div className="mt-3 space-y-2.5">
             {fitMode === 'crop' ? (
               <div
                 ref={cropViewportRef}
                 onPointerMove={handlePointerMove}
                 onPointerUp={() => setDragAction(null)}
                 onPointerLeave={() => setDragAction(null)}
-                className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center min-h-[380px] select-none"
+                className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center h-[410px] select-none"
               >
                 <div
                   ref={cropFrameRef}
@@ -753,10 +753,10 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center min-h-[380px]">
+              <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center h-[410px]">
                 <canvas
                   ref={padPreviewCanvasRef}
-                  className="max-w-full max-h-[440px] shadow-md rounded border border-slate-300 dark:border-slate-700"
+                  className="max-w-full max-h-[380px] shadow-md rounded border border-slate-300 dark:border-slate-700"
                 />
               </div>
             )}
@@ -828,7 +828,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 void handleFilesAdded(e.dataTransfer.files);
               }
             }}
-            className={`mt-5 rounded-xl border-2 border-dashed p-3.5 space-y-3 transition-colors ${
+            className={`mt-3 rounded-xl border-2 border-dashed p-3 space-y-2.5 transition-colors ${
               isDragOver
                 ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
                 : 'border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/40'
@@ -934,11 +934,11 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
       </div>
 
       {/* Right: Aspect Ratio Priority, Crop/Pad & Export Controls */}
-      <div className="col-span-4 space-y-5">
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3">
+      <div className="col-span-4 space-y-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Aspect Ratio & Grid Target
               </h3>
               <p className="text-xs font-mono tabular-nums text-sky-700 dark:text-sky-400 mt-0.5">
@@ -958,10 +958,10 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
 
           {/* Aspect Presets */}
           <div>
-            <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               Aspect Ratio Presets
             </span>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-4 gap-1">
               {ASPECT_PRESETS.map((preset) => {
                 const active =
                   Math.abs(targetRatio - preset.w / preset.h) / (preset.w / preset.h) < 0.01;
@@ -973,7 +973,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                       setRatioW(preset.w);
                       setRatioH(preset.h);
                     }}
-                    className={`py-1.5 text-xs font-mono tabular-nums rounded-md border transition-colors ${
+                    className={`py-1 text-xs font-mono tabular-nums rounded-md border transition-colors ${
                       active
                         ? 'bg-sky-600 border-sky-600 text-white'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -986,7 +986,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
             </div>
 
             {/* Custom Ratio W:H */}
-            <div className="flex items-center gap-2 mt-2.5">
+            <div className="flex items-center gap-2 mt-2">
               <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">Custom:</span>
               <input
                 type="number"
@@ -995,7 +995,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 max={9999}
                 value={ratioW}
                 onChange={(e) => setRatioW(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                className="w-full px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
               <span className="text-xs font-mono text-slate-400">:</span>
               <input
@@ -1005,13 +1005,13 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 max={9999}
                 value={ratioH}
                 onChange={(e) => setRatioH(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                className="w-full px-2 py-1 text-xs font-mono tabular-nums rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
           {/* Grid Step & Target Resolution Budget */}
-          <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Grid Alignment Multiple
@@ -1072,7 +1072,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
           </div>
 
           {/* Crop vs Pad Controls */}
-          <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
             <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
               Fit Behavior
             </span>
@@ -1080,7 +1080,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setFitMode('crop')}
-                className={`py-1.5 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                className={`py-1 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                   fitMode === 'crop'
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400'
@@ -1092,7 +1092,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setFitMode('pad')}
-                className={`py-1.5 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                className={`py-1 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                   fitMode === 'pad'
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400'
@@ -1104,11 +1104,11 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
             </div>
 
             {fitMode === 'crop' ? (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <span className="block text-xs text-slate-500 dark:text-slate-400">
                   9-Point Anchor Presets
                 </span>
-                <div className="grid grid-cols-3 gap-1.5 max-w-[200px]">
+                <div className="grid grid-cols-3 gap-1 max-w-[180px]">
                   {ANCHOR_CELLS.map((cell) => (
                     <button
                       key={cell.id}
@@ -1126,7 +1126,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                           );
                         }
                       }}
-                      className={`py-1.5 text-xs font-mono rounded border transition-colors ${
+                      className={`py-1 text-xs font-mono rounded border transition-colors ${
                         anchor === cell.id
                           ? 'bg-sky-600 border-sky-600 text-white'
                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300'
@@ -1138,7 +1138,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <span className="block text-xs text-slate-500 dark:text-slate-400">
                   Padding Margin Fill
                 </span>
@@ -1210,7 +1210,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
           </div>
 
           {/* Output Format & Export */}
-          <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
             <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
               Output Format
             </span>
@@ -1220,7 +1220,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                   key={fmt}
                   type="button"
                   onClick={() => setOutputFormat(fmt)}
-                  className={`py-1.5 text-xs font-mono font-medium uppercase rounded-md transition-colors ${
+                  className={`py-1 text-xs font-mono font-medium uppercase rounded-md transition-colors ${
                     outputFormat === fmt
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400'
@@ -1257,7 +1257,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 type="button"
                 disabled={!activeImage}
                 onClick={() => activeImage && void exportSingleFile(activeImage, cropRect ?? undefined)}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Image</span>
@@ -1267,7 +1267,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 type="button"
                 disabled={images.length === 0 || isExportingBatch}
                 onClick={() => void handleBatchZipDownload()}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
               >
                 {isExportingBatch ? (
                   <>

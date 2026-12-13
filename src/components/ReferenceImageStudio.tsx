@@ -304,12 +304,12 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
   }, [imageInfo]);
 
   return (
-    <div className="grid grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-5 items-start">
       {/* Left: Canvas Workbench */}
-      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Reference Image Prep Workbench
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -370,7 +370,7 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
               setIsDragOverFile(false);
               handleFileSelected(e.dataTransfer.files?.[0]);
             }}
-            className={`mt-5 rounded-xl border-2 border-dashed p-12 text-center transition-colors ${
+            className={`mt-3 rounded-xl border-2 border-dashed p-10 h-[440px] flex items-center justify-center text-center transition-colors ${
               isDragOverFile
                 ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/30'
                 : 'border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/50'
@@ -409,8 +409,8 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
-            <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center overflow-hidden min-h-[380px]">
+          <div className="mt-3 space-y-3">
+            <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center overflow-hidden h-[430px]">
               <canvas
                 ref={canvasRef}
                 onPointerDown={(e) => {
@@ -433,7 +433,7 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
                   setIsDraggingCanvas(false);
                   setDragOrigin(null);
                 }}
-                className={`max-w-full max-h-[520px] shadow-md rounded border border-slate-300 dark:border-slate-700 ${
+                className={`max-w-full max-h-[400px] shadow-md rounded border border-slate-300 dark:border-slate-700 ${
                   fitMode === 'stretch' ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
                 }`}
               />
@@ -489,10 +489,10 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
       </div>
 
       {/* Right: Framing Controls & Export */}
-      <div className="col-span-4 space-y-6">
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+      <div className="col-span-4 space-y-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3.5">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Framing & Export Settings
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -273,12 +273,12 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
   }, [activeSingleEntry, enableGridScaling, maxDimension, gridStep]);
 
   return (
-    <div className="grid grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-5 items-start">
       {/* Left: File Preview / Batch Queue */}
-      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Offline Image Format Converter
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -370,7 +370,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 void handleFilesAdded(e.dataTransfer.files);
               }
             }}
-            className={`mt-5 rounded-xl border-2 border-dashed p-12 text-center transition-colors ${
+            className={`mt-3 rounded-xl border-2 border-dashed p-10 h-[430px] flex items-center justify-center text-center transition-colors ${
               isDragOver
                 ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/30'
                 : 'border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/50'
@@ -404,12 +404,12 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
             </div>
           </div>
         ) : inputMode === 'single' && activeSingleEntry ? (
-          <div className="mt-5 space-y-4">
-            <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center min-h-[360px]">
+          <div className="mt-3 space-y-2.5">
+            <div className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-center h-[410px]">
               <img
                 src={activeSinglePreviewUrl ?? ''}
                 alt={activeSingleEntry.decoded.name}
-                className="max-w-full max-h-[440px] rounded border border-slate-300 dark:border-slate-700 shadow-md object-contain"
+                className="max-w-full max-h-[380px] rounded border border-slate-300 dark:border-slate-700 shadow-md object-contain"
               />
             </div>
 
@@ -463,7 +463,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 void handleFilesAdded(e.dataTransfer.files);
               }
             }}
-            className={`mt-5 rounded-xl border-2 border-dashed p-3.5 space-y-3 transition-colors ${
+            className={`mt-3 rounded-xl border-2 border-dashed p-3 space-y-2.5 transition-colors ${
               isDragOver
                 ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
                 : 'border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/40'
@@ -586,10 +586,10 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
       </div>
 
       {/* Right: Format, Quality, Alpha Flatten & Scaling Controls */}
-      <div className="col-span-4 space-y-5">
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+      <div className="col-span-4 space-y-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Conversion Settings
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -599,10 +599,10 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
 
           {/* Target Format Grid */}
           <div>
-            <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+            <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
               Target Format
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               {OUTPUT_FORMATS.map((fmt) => {
                 const active = outputFormat === fmt.id;
                 return (
@@ -613,7 +613,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                       setOutputFormat(fmt.id);
                       invalidateConvertedResults();
                     }}
-                    className={`text-left p-2.5 rounded-lg border transition-colors ${
+                    className={`text-left p-2 rounded-lg border transition-colors ${
                       active
                         ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 dark:border-sky-700'
                         : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700'
@@ -633,7 +633,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
 
           {/* Lossless / Quality */}
           {(supportsLosslessToggle || supportsLossyQuality) && (
-            <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="space-y-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
               {supportsLosslessToggle && (
                 <label className="flex items-center justify-between text-xs cursor-pointer">
                   <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -730,7 +730,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
           )}
 
           {/* Optional Grid-Snapped Dimension Scaling */}
-          <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-2 pt-2.5 border-t border-slate-200 dark:border-slate-800">
             <label className="flex items-center justify-between text-xs cursor-pointer">
               <span className="font-medium text-slate-700 dark:text-slate-300">
                 Apply Grid-Snapped Max Dimension
@@ -747,7 +747,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
             </label>
 
             {enableGridScaling && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="text-slate-500 dark:text-slate-400">Max Longest Edge</span>
@@ -794,7 +794,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
           </div>
 
           {/* Batch Prefix / Suffix */}
-          <div className="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-1.5 pt-2.5 border-t border-slate-200 dark:border-slate-800">
             <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
               Filename Affixes (Optional)
             </span>
@@ -807,7 +807,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                   invalidateConvertedResults();
                 }}
                 placeholder="Prefix..."
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                className="px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               />
               <input
                 type="text"
@@ -817,13 +817,13 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                   invalidateConvertedResults();
                 }}
                 placeholder="Suffix..."
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                className="px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               />
             </div>
           </div>
 
           {/* Export Button */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800">
             {inputMode === 'single' ? (
               <button
                 type="button"
@@ -831,7 +831,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 onClick={() =>
                   activeSingleEntry && void handleConvertAndDownloadSingle(activeSingleEntry.decoded.id)
                 }
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
               >
                 {isConverting ? (
                   <>
@@ -850,7 +850,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 type="button"
                 disabled={entries.length === 0 || isConverting}
                 onClick={() => void handleConvertAndDownloadZip()}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
               >
                 {isConverting ? (
                   <>

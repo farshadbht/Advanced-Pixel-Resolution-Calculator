@@ -17,8 +17,8 @@ const STORAGE_STATE_KEY = 'graphic_toolbox_workspace_state_v1';
 const STORAGE_THEME_KEY = 'graphic_toolbox_theme_v1';
 const STORAGE_SCALE_KEY = 'graphic_toolbox_scale_v1';
 
-const BASE_WINDOW_WIDTH = 1380;
-const BASE_WINDOW_HEIGHT = 840;
+const BASE_WINDOW_WIDTH = 1320;
+const BASE_WINDOW_HEIGHT = 800;
 const UI_SCALE_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300] as const;
 
 function loadInitialDimensions(): { width: number; height: number; step: GridMultiple } {
@@ -95,6 +95,10 @@ export function App() {
   useEffect(() => {
     const clamped = Math.max(50, Math.min(300, uiScale));
     document.documentElement.style.fontSize = '';
+    if (isElectronDesktop) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
     if (window.graphicToolboxDesktop?.setWindowScale) {
       window.graphicToolboxDesktop.setWindowScale(clamped);
     } else if (window.graphicToolboxDesktop?.setZoomFactor) {
@@ -105,7 +109,7 @@ export function App() {
     } catch {
       // Ignore storage error
     }
-  }, [uiScale]);
+  }, [uiScale, isElectronDesktop]);
 
   useEffect(() => {
     if (isElectronDesktop || !shellRef.current || typeof ResizeObserver === 'undefined') return;
@@ -182,19 +186,20 @@ export function App() {
           ? undefined
           : {
               width: `${BASE_WINDOW_WIDTH}px`,
+              height: `${BASE_WINDOW_HEIGHT}px`,
               transform: `scale(${scaleFactor})`,
               transformOrigin: 'top left',
             }
       }
       className={
         isElectronDesktop
-          ? 'min-w-[1380px] w-full min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800'
-          : 'min-h-[840px] flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800 shadow-lg'
+          ? 'w-screen h-screen overflow-hidden flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800'
+          : 'overflow-hidden flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800 shadow-lg'
       }
     >
       {/* Custom Frameless Draggable Header Bar (Locked single-row layout) */}
-      <header className="app-drag-region bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 select-none">
-        <div className="w-full px-6 h-14 flex items-center justify-between gap-4">
+      <header className="app-drag-region shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 select-none">
+        <div className="w-full px-5 h-12 flex items-center justify-between gap-4">
           {/* Left: App Icon + Brand Title */}
           <a
             href="#top"
@@ -311,10 +316,10 @@ export function App() {
 
       {/* Main Workspace */}
       {!isWebMinimized ? (
-        <main className="flex-1 w-full px-6 py-5 space-y-5">
+        <main className="flex-1 min-h-0 w-full px-5 py-3.5 space-y-3.5 overflow-hidden">
           {/* Unboxed Active Dimension Status Line */}
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
+          <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {width} × {height} px
               </span>
@@ -380,7 +385,7 @@ export function App() {
         </main>
       )}
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-3 px-6 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="shrink-0 border-t border-slate-200 dark:border-slate-800 py-2 px-5 text-xs text-slate-500 dark:text-slate-400">
         <div className="w-full flex items-center justify-between gap-2">
           <span>Graphic Toolbox · Offline Utility</span>
           <span>designed by : Kasra Eskandari</span>

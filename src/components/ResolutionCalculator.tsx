@@ -166,27 +166,27 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
 
   // Proportional blueprint viewport geometry
   const previewGeometry = useMemo(() => {
-    const boxSize = 260;
+    const boxSize = 180;
     const maxDim = Math.max(width, height, 1024);
     const scale = boxSize / maxDim;
-    const rectW = Math.max(24, width * scale);
-    const rectH = Math.max(24, height * scale);
+    const rectW = Math.max(20, width * scale);
+    const rectH = Math.max(20, height * scale);
     const ref1024 = 1024 * scale;
     return { boxSize, rectW, rectH, ref1024 };
   }, [width, height]);
 
   return (
-    <div className="grid grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-5 items-start">
       {/* Left Column: Dimension Controls, Megapixel Solver, Presets */}
-      <div className="col-span-7 space-y-6">
+      <div className="col-span-7 space-y-4">
         {/* Primary Dimension Card */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Target Dimensions
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Configure pixel bounds, aspect lock, and latent grid alignment.
               </p>
             </div>
@@ -195,7 +195,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               <button
                 type="button"
                 onClick={onToggleLockRatio}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                   lockRatio
                     ? 'bg-sky-50 border-sky-200 text-sky-700 dark:bg-sky-950/60 dark:border-sky-800 dark:text-sky-300'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -208,7 +208,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               <button
                 type="button"
                 onClick={handleSwap}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
                 title="Swap Width and Height"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -218,7 +218,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeDimensions(1024, 1024)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
                 title="Reset to 1024×1024"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -228,12 +228,12 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Width & Height Inputs */}
-          <div className="grid grid-cols-2 gap-5 pt-5">
+          <div className="grid grid-cols-2 gap-4 pt-3">
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="calc-width-input"
-                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Width (px)
                 </label>
@@ -241,11 +241,11 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   {width % step === 0 ? `÷${step} aligned` : `offset ${width % step}px`}
                 </span>
               </div>
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-stretch gap-1.5">
                 <button
                   type="button"
                   onClick={() => adjustWidth(-step)}
-                  className="px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                 >
                   −{step}
                 </button>
@@ -257,12 +257,12 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   step={step}
                   value={width}
                   onChange={(e) => handleWidthInput(e.target.value)}
-                  className="w-full px-3.5 py-2 text-lg font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-1.5 text-base font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
                 <button
                   type="button"
                   onClick={() => adjustWidth(step)}
-                  className="px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                 >
                   +{step}
                 </button>
@@ -270,10 +270,10 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="calc-height-input"
-                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Height (px)
                 </label>
@@ -281,11 +281,11 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   {height % step === 0 ? `÷${step} aligned` : `offset ${height % step}px`}
                 </span>
               </div>
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-stretch gap-1.5">
                 <button
                   type="button"
                   onClick={() => adjustHeight(-step)}
-                  className="px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                 >
                   −{step}
                 </button>
@@ -297,12 +297,12 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   step={step}
                   value={height}
                   onChange={(e) => handleHeightInput(e.target.value)}
-                  className="w-full px-3.5 py-2 text-lg font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-1.5 text-base font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
                 <button
                   type="button"
                   onClick={() => adjustHeight(step)}
-                  className="px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
                 >
                   +{step}
                 </button>
@@ -311,7 +311,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Grid Step Multiple Selector & Aspect Ratio Bar */}
-          <div className="grid grid-cols-2 gap-5 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-4 pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -385,8 +385,8 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Quick Aspect Ratios */}
-          <div className="pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between mb-2.5">
+          <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Reframe at Current Megapixel Budget ({megapixels.toFixed(2)} MP)
               </span>
@@ -403,7 +403,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                     key={ar.label}
                     type="button"
                     onClick={() => handleApplyAspect(ar.w, ar.h)}
-                    className={`px-3 py-1.5 text-xs font-mono tabular-nums rounded-lg border transition-colors whitespace-nowrap ${
+                    className={`px-2.5 py-1 text-xs font-mono tabular-nums rounded-lg border transition-colors whitespace-nowrap ${
                       isCurrent
                         ? 'bg-sky-600 border-sky-600 text-white'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -418,10 +418,10 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
         </section>
 
         {/* Workflow Presets */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Workflow Resolution Presets
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -435,7 +435,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     selectedCategory === cat
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -447,7 +447,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-3 pt-4">
+          <div className="grid grid-cols-4 gap-2.5 pt-3">
             {filteredPresets.map((preset) => {
               const active = width === preset.width && height === preset.height;
               return (
@@ -455,7 +455,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   key={preset.id}
                   type="button"
                   onClick={() => onChangeDimensions(preset.width, preset.height)}
-                  className={`text-left p-3 rounded-lg border transition-colors ${
+                  className={`text-left p-2.5 rounded-lg border transition-colors ${
                     active
                       ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 dark:border-sky-700'
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-950/40'
@@ -464,10 +464,10 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
                     {preset.label}
                   </div>
-                  <div className="text-sm font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-400 mt-1">
+                  <div className="text-sm font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-400 mt-0.5">
                     {preset.width} × {preset.height}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                     {preset.note}
                   </div>
                 </button>
@@ -478,12 +478,12 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
       </div>
 
       {/* Right Column: Visual Blueprint, Technical Readout, Save & Actions */}
-      <div className="col-span-5 space-y-6">
+      <div className="col-span-5 space-y-4">
         {/* Visual Aspect Blueprint */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Frame Blueprint
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -518,7 +518,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-6 min-h-[300px]">
+          <div className="mt-3 flex flex-col items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 h-[212px]">
             <div
               className="relative flex items-center justify-center"
               style={{
@@ -556,10 +556,10 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   </>
                 )}
                 <div className="text-center px-2">
-                  <div className="text-sm font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <div className="text-xs font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                     {width} × {height}
                   </div>
-                  <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                  <div className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
                     {nearestRatio.label} · {megapixels.toFixed(2)} MP
                   </div>
                 </div>
@@ -568,35 +568,35 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Technical Metrics Readout */}
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800 text-sm">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">Total Pixel Count</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">Total Pixel Count</dt>
               <dd className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
                 {totalPixels.toLocaleString()} px
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">Exact / Decimal Ratio</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">Exact / Decimal Ratio</dt>
               <dd className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
                 {exactRatio.w}:{exactRatio.h} ({exactRatio.decimal.toFixed(3)})
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">VAE Latent Grid (÷8)</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">VAE Latent Grid (÷8)</dt>
               <dd className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
                 {(width / 8).toFixed(width % 8 === 0 ? 0 : 1)} ×{' '}
                 {(height / 8).toFixed(height % 8 === 0 ? 0 : 1)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">Patch Grid (÷16)</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">Patch Grid (÷16)</dt>
               <dd className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
                 {(width / 16).toFixed(width % 16 === 0 ? 0 : 1)} ×{' '}
                 {(height / 16).toFixed(height % 16 === 0 ? 0 : 1)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">Alignment Check</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">Alignment Check</dt>
               <dd
                 className={`font-mono font-medium tabular-nums ${
                   maxAlignment >= 64
@@ -610,7 +610,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">RGBA / FP16 Buffer</dt>
+              <dt className="text-[11px] text-slate-500 dark:text-slate-400">RGBA / FP16 Buffer</dt>
               <dd className="font-mono font-medium tabular-nums text-slate-900 dark:text-slate-100">
                 {memory.rgba8Mb.toFixed(1)} MB / {memory.fp16LatentMb.toFixed(2)} MB
               </dd>
@@ -618,12 +618,12 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </dl>
 
           {/* Quick Copy & Workflow Actions */}
-          <div className="pt-5 mt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleCopyText('dims', `${width}x${height}`)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
               >
                 {copiedFlag === 'dims' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedFlag === 'dims' ? 'Copied!' : `${width}x${height}`}</span>
@@ -632,7 +632,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyText('cli', `--width ${width} --height ${height}`)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
               >
                 {copiedFlag === 'cli' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedFlag === 'cli' ? 'Copied CLI' : '--width --height'}</span>
@@ -646,11 +646,11 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                   value={presetNameInput}
                   onChange={(e) => setPresetNameInput(e.target.value)}
                   placeholder={`Preset label (e.g. Character ${width}×${height})`}
-                  className="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
                 >
                   {savedNotice ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                   <span>{savedNotice ? 'Saved' : 'Save'}</span>
@@ -661,7 +661,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             <button
               type="button"
               onClick={onJumpToPrep}
-              className="w-full py-2.5 px-4 text-sm font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors"
+              className="w-full py-2 px-4 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors"
             >
               Prepare Reference Image at {width} × {height}
             </button>
