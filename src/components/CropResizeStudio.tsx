@@ -179,6 +179,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const padPreviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const cropViewportRef = useRef<HTMLDivElement | null>(null);
+  const cropFrameRef = useRef<HTMLDivElement | null>(null);
 
   const [inputMode, setInputMode] = useState<InputMode>('single');
   const [images, setImages] = useState<DecodedImage[]>([]);
@@ -332,8 +333,11 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!dragAction || !activeImage) return;
-      const scaleX = activeImage.width / viewportBox.width;
-      const scaleY = activeImage.height / viewportBox.height;
+      const frameRect = cropFrameRef.current?.getBoundingClientRect();
+      const renderedW = frameRect && frameRect.width > 0 ? frameRect.width : viewportBox.width;
+      const renderedH = frameRect && frameRect.height > 0 ? frameRect.height : viewportBox.height;
+      const scaleX = activeImage.width / renderedW;
+      const scaleY = activeImage.height / renderedH;
       const dx = (e.clientX - dragAction.startX) * scaleX;
       const dy = (e.clientY - dragAction.startY) * scaleY;
       const minSize = 32;
@@ -507,9 +511,9 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
   }, [activeImage, cropRect, viewportBox]);
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-6 items-start">
       {/* Left: Interactive Crop/Pad Canvas or Batch Queue */}
-      <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -661,6 +665,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
                 className="checkerboard-bg rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center min-h-[380px] select-none"
               >
                 <div
+                  ref={cropFrameRef}
                   className="relative overflow-hidden shadow-md border border-slate-300 dark:border-slate-700"
                   style={{ width: viewportBox.width, height: viewportBox.height }}
                 >
@@ -929,7 +934,7 @@ export const CropResizeStudio: React.FC<CropResizeStudioProps> = ({
       </div>
 
       {/* Right: Aspect Ratio Priority, Crop/Pad & Export Controls */}
-      <div className="xl:col-span-4 space-y-5">
+      <div className="col-span-4 space-y-5">
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>

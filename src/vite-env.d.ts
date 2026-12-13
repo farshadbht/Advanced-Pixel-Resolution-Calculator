@@ -7,6 +7,7 @@ interface GraphicToolboxDesktopBridge {
   setThemePreference: (theme: 'dark' | 'light') => void;
   getZoomFactor: () => number;
   setZoomFactor: (factor: number) => void;
+  setWindowScale: (percent: number) => void;
 }
 
 interface Window {

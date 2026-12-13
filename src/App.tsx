@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Minus, Moon, Sun, X } from 'lucide-react';
 import { SplashScreen } from './components/SplashScreen';
 import { ResolutionCalculator } from './components/ResolutionCalculator';
@@ -17,6 +17,8 @@ const STORAGE_STATE_KEY = 'graphic_toolbox_workspace_state_v1';
 const STORAGE_THEME_KEY = 'graphic_toolbox_theme_v1';
 const STORAGE_SCALE_KEY = 'graphic_toolbox_scale_v1';
 
+const BASE_WINDOW_WIDTH = 1380;
+const BASE_WINDOW_HEIGHT = 840;
 const UI_SCALE_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300] as const;
 
 function loadInitialDimensions(): { width: number; height: number; step: GridMultiple } {
@@ -49,6 +51,7 @@ function loadInitialScale(): number {
 export function App() {
   const initialDims = useMemo(() => loadInitialDimensions(), []);
   const isElectronDesktop = Boolean(window.graphicToolboxDesktop?.isDesktop);
+  const shellRef = useRef<HTMLDivElement | null>(null);
 
   // In Electron, the standalone frameless splash window already ran for 3s while main was hidden.
   // In browser-only preview, show the matching 3s SplashScreen component on initial load.
@@ -61,6 +64,7 @@ export function App() {
   const [lockRatio, setLockRatio] = useState<boolean>(false);
   const [copiedHeader, setCopiedHeader] = useState(false);
   const [uiScale, setUiScale] = useState<number>(() => loadInitialScale());
+  const [shellHeight, setShellHeight] = useState<number>(BASE_WINDOW_HEIGHT);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
@@ -90,11 +94,11 @@ export function App() {
 
   useEffect(() => {
     const clamped = Math.max(50, Math.min(300, uiScale));
-    if (window.graphicToolboxDesktop?.setZoomFactor) {
+    document.documentElement.style.fontSize = '';
+    if (window.graphicToolboxDesktop?.setWindowScale) {
+      window.graphicToolboxDesktop.setWindowScale(clamped);
+    } else if (window.graphicToolboxDesktop?.setZoomFactor) {
       window.graphicToolboxDesktop.setZoomFactor(clamped / 100);
-      document.documentElement.style.fontSize = '';
-    } else {
-      document.documentElement.style.fontSize = `${(16 * clamped) / 100}px`;
     }
     try {
       localStorage.setItem(STORAGE_SCALE_KEY, String(clamped));
@@ -102,6 +106,18 @@ export function App() {
       // Ignore storage error
     }
   }, [uiScale]);
+
+  useEffect(() => {
+    if (isElectronDesktop || !shellRef.current || typeof ResizeObserver === 'undefined') return;
+    const node = shellRef.current;
+    const update = () => {
+      setShellHeight(Math.max(BASE_WINDOW_HEIGHT, node.offsetHeight));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isElectronDesktop, showSplash, activeTab, isWebMinimized]);
 
   useEffect(() => {
     try {
@@ -149,6 +165,7 @@ export function App() {
   const megapixels = ((width * height) / 1_000_000).toFixed(2);
   const nearestRatio = getNearestStandardRatio(width, height).label;
   const maxAlign = getMaxAlignmentMultiple(width, height);
+  const scaleFactor = Math.max(50, Math.min(300, uiScale)) / 100;
 
   const navItems: { id: ActiveTab; label: string }[] = [
     { id: 'calculator', label: 'Calculator' },
@@ -157,11 +174,27 @@ export function App() {
     { id: 'converter', label: 'Converter' },
   ];
 
-  return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800">
-      {/* Custom Frameless Draggable Header Bar */}
+  const appShell = (
+    <div
+      ref={shellRef}
+      style={
+        isElectronDesktop
+          ? undefined
+          : {
+              width: `${BASE_WINDOW_WIDTH}px`,
+              transform: `scale(${scaleFactor})`,
+              transformOrigin: 'top left',
+            }
+      }
+      className={
+        isElectronDesktop
+          ? 'min-w-[1380px] w-full min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800'
+          : 'min-h-[840px] flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors border border-slate-200 dark:border-slate-800 shadow-lg'
+      }
+    >
+      {/* Custom Frameless Draggable Header Bar (Locked single-row layout) */}
       <header className="app-drag-region bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 select-none">
-        <div className="max-w-[82.5rem] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-4">
+        <div className="w-full px-6 h-14 flex items-center justify-between gap-4">
           {/* Left: App Icon + Brand Title */}
           <a
             href="#top"
@@ -176,16 +209,13 @@ export function App() {
               alt=""
               className="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 shrink-0"
             />
-            <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap truncate">
+            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
               Graphic Toolbox
             </span>
           </a>
 
-          {/* Center: Single-line Navigation Tabs */}
-          <nav
-            className="app-no-drag hidden lg:flex items-center gap-5"
-            aria-label="Primary Workspace"
-          >
+          {/* Center: Single-line Navigation Tabs (Always locked in header) */}
+          <nav className="app-no-drag flex items-center gap-6 shrink-0" aria-label="Primary Workspace">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -213,7 +243,7 @@ export function App() {
             <button
               type="button"
               onClick={handleCopyHeaderDims}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold tabular-nums rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-semibold tabular-nums rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
               title="Copy active dimensions"
             >
               {copiedHeader ? (
@@ -226,7 +256,7 @@ export function App() {
 
             {/* UI Scale Control (50% to 300%, 100% base) */}
             <label className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 shrink-0">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap hidden sm:inline">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 Scale
               </span>
               <select
@@ -277,38 +307,14 @@ export function App() {
             </button>
           </div>
         </div>
-
-        {/* Compact Responsive Navigation Strip (when scaled or narrow viewport) */}
-        <div className="app-no-drag lg:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto">
-          {navItems.map((item) => {
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setIsWebMinimized(false);
-                  setActiveTab(item.id);
-                }}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
       </header>
 
       {/* Main Workspace */}
       {!isWebMinimized ? (
-        <main className="flex-1 w-full max-w-[82.5rem] mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <main className="flex-1 w-full px-6 py-5 space-y-5">
           {/* Unboxed Active Dimension Status Line */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
               <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {width} × {height} px
               </span>
@@ -374,12 +380,30 @@ export function App() {
         </main>
       )}
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-3 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
-        <div className="max-w-[82.5rem] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <footer className="border-t border-slate-200 dark:border-slate-800 py-3 px-6 text-xs text-slate-500 dark:text-slate-400">
+        <div className="w-full flex items-center justify-between gap-2">
           <span>Graphic Toolbox · Offline Utility</span>
           <span>designed by : Kasra Eskandari</span>
         </div>
       </footer>
+    </div>
+  );
+
+  if (isElectronDesktop) {
+    return appShell;
+  }
+
+  return (
+    <div className="min-h-screen w-full overflow-auto bg-slate-100 dark:bg-slate-950">
+      <div
+        className="mx-auto"
+        style={{
+          width: `${Math.round(BASE_WINDOW_WIDTH * scaleFactor)}px`,
+          height: `${Math.ceil(shellHeight * scaleFactor)}px`,
+        }}
+      >
+        {appShell}
+      </div>
     </div>
   );
 }

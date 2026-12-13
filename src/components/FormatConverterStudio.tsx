@@ -273,9 +273,9 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
   }, [activeSingleEntry, enableGridScaling, maxDimension, gridStep]);
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-6 items-start">
       {/* Left: File Preview / Batch Queue */}
-      <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -586,7 +586,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
       </div>
 
       {/* Right: Format, Quality, Alpha Flatten & Scaling Controls */}
-      <div className="xl:col-span-4 space-y-5">
+      <div className="col-span-4 space-y-5">
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -602,7 +602,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
             <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
               Target Format
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {OUTPUT_FORMATS.map((fmt) => {
                 const active = outputFormat === fmt.id;
                 return (

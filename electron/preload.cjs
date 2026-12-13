@@ -10,4 +10,9 @@ contextBridge.exposeInMainWorld('graphicToolboxDesktop', {
     const clamped = Math.max(0.5, Math.min(3.0, Number(factor) || 1));
     webFrame.setZoomFactor(clamped);
   },
+  setWindowScale: (percent) => {
+    const clampedPct = Math.max(50, Math.min(300, Number(percent) || 100));
+    webFrame.setZoomFactor(clampedPct / 100);
+    ipcRenderer.send('window:set-scale', clampedPct);
+  },
 });

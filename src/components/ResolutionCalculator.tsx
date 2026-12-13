@@ -176,9 +176,9 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
   }, [width, height]);
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-6 items-start">
       {/* Left Column: Dimension Controls, Megapixel Solver, Presets */}
-      <div className="xl:col-span-7 space-y-6">
+      <div className="col-span-7 space-y-6">
         {/* Primary Dimension Card */}
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
@@ -228,7 +228,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Width & Height Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5">
+          <div className="grid grid-cols-2 gap-5 pt-5">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label
@@ -311,7 +311,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
           </div>
 
           {/* Grid Step Multiple Selector & Aspect Ratio Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-5 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -447,7 +447,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+          <div className="grid grid-cols-4 gap-3 pt-4">
             {filteredPresets.map((preset) => {
               const active = width === preset.width && height === preset.height;
               return (
@@ -478,7 +478,7 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
       </div>
 
       {/* Right Column: Visual Blueprint, Technical Readout, Save & Actions */}
-      <div className="xl:col-span-5 space-y-6">
+      <div className="col-span-5 space-y-6">
         {/* Visual Aspect Blueprint */}
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">

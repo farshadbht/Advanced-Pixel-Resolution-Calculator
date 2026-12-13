@@ -304,9 +304,9 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
   }, [imageInfo]);
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-12 gap-6 items-start">
       {/* Left: Canvas Workbench */}
-      <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
+      <div className="col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -489,7 +489,7 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
       </div>
 
       {/* Right: Framing Controls & Export */}
-      <div className="xl:col-span-4 space-y-6">
+      <div className="col-span-4 space-y-6">
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -676,7 +676,7 @@ export const ReferenceImageStudio: React.FC<ReferenceImageStudioProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 type="button"
                 disabled={!imageInfo}
