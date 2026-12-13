@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graphic Toolbox</title>
+    <style>
+      :root {
+        --bg-card: #ffffff;
+        --border-card: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-muted: #64748b;
+        --track-bg: #f1f5f9;
+        --accent: #0284c7;
+        --divider: #e2e8f0;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-card: #0f172a;
+          --border-card: #1e293b;
+          --text-primary: #f8fafc;
+          --text-muted: #94a3b8;
+          --track-bg: #1e293b;
+          --accent: #0ea5e9;
+          --divider: #1e293b;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+
+      .card {
+        width: 100%;
+        height: 100%;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: var(--text-primary);
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        border: 1px solid var(--border-card);
+        flex-shrink: 0;
+      }
+
+      .title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .credit {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .progress-section {
+        padding-top: 14px;
+        border-top: 1px solid var(--divider);
+      }
+
+      .progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 8px;
+      }
+
+      .status-text {
+        color: var(--text-muted);
+      }
+
+      .percent-text {
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .track {
+        width: 100%;
+        height: 8px;
+        border-radius: 9999px;
+        background: var(--track-bg);
+        overflow: hidden;
+      }
+
+      .bar {
+        height: 100%;
+        width: 1%;
+        border-radius: 9999px;
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="header">
+        <img class="icon" src="../assets/icon.png" alt="Graphic Toolbox" />
+        <div>
+          <div class="title">Graphic Toolbox</div>
+          <div class="credit">designed by : Kasra Eskandari</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-meta">
+          <span class="status-text">Initializing offline workspace</span>
+          <span class="percent-text" id="pct">1%</span>
+        </div>
+        <div class="track">
+          <div class="bar" id="bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const DURATION = 3000;
+        const pctEl = document.getElementById('pct');
+        const barEl = document.getElementById('bar');
+        const start = performance.now();
+        let doneSent = false;
+
+        function tick(now) {
+          const ratio = Math.min(1, (now - start) / DURATION);
+          const pct = Math.max(1, Math.min(100, Math.round(1 + ratio * 99)));
+          pctEl.textContent = pct + '%';
+          barEl.style.width = pct + '%';
+
+          if (ratio < 1) {
+            requestAnimationFrame(tick);
+          } else if (!doneSent) {
+            doneSent = true;
+            setTimeout(() => {
+              if (window.splashBridge) {
+                window.splashBridge.notifyComplete();
+              }
+            }, 80);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

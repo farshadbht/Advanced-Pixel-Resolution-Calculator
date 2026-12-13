@@ -21,6 +21,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.app-drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
 .checkerboard-bg {
   background-color: #f1f5f9;
   background-image:

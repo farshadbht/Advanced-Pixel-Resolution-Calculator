@@ -449,7 +449,7 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
             </div>
           </div>
         ) : (
-          /* Batch Mode Queue Table */
+          /* Batch Mode Queue scoped inside image loading / dropzone box */
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -463,11 +463,15 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 void handleFilesAdded(e.dataTransfer.files);
               }
             }}
-            className="mt-5 space-y-4"
+            className={`mt-5 rounded-xl border-2 border-dashed p-3.5 space-y-3 transition-colors ${
+              isDragOver
+                ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20'
+                : 'border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/40'
+            }`}
           >
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+            <div className="max-h-[21rem] overflow-y-auto overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900">
               <table className="w-full text-left border-collapse">
-                <thead>
+                <thead className="sticky top-0 z-10">
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-medium text-slate-500 dark:text-slate-400">
                     <th className="py-2.5 px-3">Source File</th>
                     <th className="py-2.5 px-3">Dimensions</th>
@@ -562,13 +566,28 @@ export const FormatConverterStudio: React.FC<FormatConverterStudioProps> = ({
                 </tbody>
               </table>
             </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
+              <span>
+                Drop more images here · {entries.length} queued for{' '}
+                <span className="font-mono font-medium text-slate-700 dark:text-slate-200">
+                  {outputFormat.toUpperCase()}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="text-sky-600 dark:text-sky-400 font-medium hover:underline whitespace-nowrap"
+              >
+                + Add more
+              </button>
+            </div>
           </div>
         )}
       </div>
 
       {/* Right: Format, Quality, Alpha Flatten & Scaling Controls */}
-      <div className="xl:col-span-4 space-y-6">
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+      <div className="xl:col-span-4 space-y-5">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Conversion Settings
