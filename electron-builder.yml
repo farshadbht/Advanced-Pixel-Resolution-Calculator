@@ -1,0 +1,27 @@
+appId: com.farshadbht.pixelresolutioncalculator
+productName: Advanced Pixel Resolution Calculator
+electronVersion: "35.1.5"
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Advanced Pixel Resolution Calculator
+  artifactName: Advanced-Pixel-Resolution-Calculator-Setup-${version}.${ext}
+portable:
+  artifactName: Advanced-Pixel-Resolution-Calculator-Portable-${version}.${ext}
