@@ -1,4 +1,4 @@
-# Advanced-Pixel-Resolution-Calculator (lite)
+# lite-Pixel-Resolution-Calculator
 
 A lightweight, offline utility for planning image dimensions and preparing reference images for image-generation workflows.
 
