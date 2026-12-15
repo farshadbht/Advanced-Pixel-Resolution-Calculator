@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Check,
@@ -62,6 +62,19 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
   const [presetNameInput, setPresetNameInput] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const [draftWidth, setDraftWidth] = useState<string>(() => String(width));
+  const [draftHeight, setDraftHeight] = useState<string>(() => String(height));
+  const [lastEditedField, setLastEditedField] = useState<'width' | 'height'>('width');
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const widthInputRef = useRef<HTMLInputElement | null>(null);
+  const heightInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setDraftWidth(String(width));
+    setDraftHeight(String(height));
+    setValidationMessage(null);
+  }, [width, height, step]);
+
   const exactRatio = useMemo(() => getExactRatio(width, height), [width, height]);
   const nearestRatio = useMemo(() => getNearestStandardRatio(width, height), [width, height]);
   const maxAlignment = useMemo(() => getMaxAlignmentMultiple(width, height), [width, height]);
@@ -76,38 +89,90 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
     [selectedCategory]
   );
 
-  const handleWidthInput = (raw: string) => {
-    const parsed = Number(raw);
-    if (Number.isNaN(parsed)) return;
-    const nextW = clampDimension(parsed);
-    if (lockRatio && width > 0) {
-      const ratio = height / width;
-      const nextH = snapToMultiple(nextW * ratio, step);
-      onChangeDimensions(nextW, nextH);
-    } else {
-      onChangeDimensions(nextW, height);
-    }
+  const handleDraftWidthChange = (raw: string) => {
+    const cleaned = raw.replace(/[^\d]/g, '');
+    setDraftWidth(cleaned);
+    setLastEditedField('width');
+    setValidationMessage(null);
   };
 
-  const handleHeightInput = (raw: string) => {
-    const parsed = Number(raw);
-    if (Number.isNaN(parsed)) return;
-    const nextH = clampDimension(parsed);
-    if (lockRatio && height > 0) {
+  const handleDraftHeightChange = (raw: string) => {
+    const cleaned = raw.replace(/[^\d]/g, '');
+    setDraftHeight(cleaned);
+    setLastEditedField('height');
+    setValidationMessage(null);
+  };
+
+  const handleCalculate = () => {
+    const trimmedW = draftWidth.trim();
+    const trimmedH = draftHeight.trim();
+    const parsedW = Number(trimmedW);
+    const parsedH = Number(trimmedH);
+    const minAllowed = Math.max(1, step);
+
+    if (
+      trimmedW === '' ||
+      trimmedH === '' ||
+      !Number.isFinite(parsedW) ||
+      !Number.isFinite(parsedH) ||
+      parsedW < minAllowed ||
+      parsedH < minAllowed
+    ) {
+      setValidationMessage(
+        `Enter Width and Height numbers ≥ ${minAllowed} px before calculating.`
+      );
+      return;
+    }
+
+    const snapVal = (val: number) =>
+      step <= 1 ? clampDimension(val, 1, 8192) : snapToMultiple(val, step, minAllowed, 8192);
+
+    let nextW = snapVal(parsedW);
+    let nextH = snapVal(parsedH);
+
+    if (lockRatio && width > 0 && height > 0) {
       const ratio = width / height;
-      const nextW = snapToMultiple(nextH * ratio, step);
-      onChangeDimensions(nextW, nextH);
-    } else {
-      onChangeDimensions(width, nextH);
+      if (lastEditedField === 'width') {
+        nextW = snapVal(parsedW);
+        nextH = snapVal(nextW / ratio);
+      } else {
+        nextH = snapVal(parsedH);
+        nextW = snapVal(nextH * ratio);
+      }
+    }
+
+    setValidationMessage(null);
+    setDraftWidth(String(nextW));
+    setDraftHeight(String(nextH));
+    onChangeDimensions(nextW, nextH);
+  };
+
+  const handleInputKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    field: 'width' | 'height'
+  ) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleCalculate();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const targetRef = field === 'width' ? heightInputRef : widthInputRef;
+      targetRef.current?.focus();
+      targetRef.current?.select();
     }
   };
 
   const adjustWidth = (delta: number) => {
-    const base = isAlignedToStep ? width : snapToMultiple(width, step);
-    const nextW = clampDimension(base + delta);
+    const minAllowed = Math.max(1, step);
+    const base = isAlignedToStep ? width : snapToMultiple(width, step, minAllowed, 8192);
+    const nextW = clampDimension(base + delta, minAllowed, 8192);
+    setValidationMessage(null);
     if (lockRatio && width > 0) {
       const ratio = height / width;
-      const nextH = snapToMultiple(nextW * ratio, step);
+      const nextH = snapToMultiple(nextW * ratio, step, minAllowed, 8192);
       onChangeDimensions(nextW, nextH);
     } else {
       onChangeDimensions(nextW, height);
@@ -115,11 +180,13 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
   };
 
   const adjustHeight = (delta: number) => {
-    const base = isAlignedToStep ? height : snapToMultiple(height, step);
-    const nextH = clampDimension(base + delta);
+    const minAllowed = Math.max(1, step);
+    const base = isAlignedToStep ? height : snapToMultiple(height, step, minAllowed, 8192);
+    const nextH = clampDimension(base + delta, minAllowed, 8192);
+    setValidationMessage(null);
     if (lockRatio && height > 0) {
       const ratio = width / height;
-      const nextW = snapToMultiple(nextH * ratio, step);
+      const nextW = snapToMultiple(nextH * ratio, step, minAllowed, 8192);
       onChangeDimensions(nextW, nextH);
     } else {
       onChangeDimensions(width, nextH);
@@ -127,11 +194,17 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
   };
 
   const handleSwap = () => {
+    setValidationMessage(null);
     onChangeDimensions(height, width);
   };
 
   const handleSnapBoth = () => {
-    onChangeDimensions(snapToMultiple(width, step), snapToMultiple(height, step));
+    const minAllowed = Math.max(1, step);
+    setValidationMessage(null);
+    onChangeDimensions(
+      snapToMultiple(width, step, minAllowed, 8192),
+      snapToMultiple(height, step, minAllowed, 8192)
+    );
   };
 
   const handleApplyAspect = (arW: number, arH: number) => {
@@ -227,87 +300,103 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
             </div>
           </div>
 
-          {/* Width & Height Inputs */}
-          <div className="grid grid-cols-2 gap-4 pt-3">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  htmlFor="calc-width-input"
-                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Width (px)
-                </label>
-                <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                  {width % step === 0 ? `÷${step} aligned` : `offset ${width % step}px`}
-                </span>
+          {/* Compact Width, Height & Calculate Row */}
+          <div className="pt-3">
+            <div className="flex items-end gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="calc-width-input"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                  >
+                    Width (px)
+                  </label>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {width % step === 0 ? `÷${step} aligned` : `offset ${width % step}px`}
+                  </span>
+                </div>
+                <div className="flex items-stretch gap-1">
+                  <button
+                    type="button"
+                    onClick={() => adjustWidth(-step)}
+                    className="px-2 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  >
+                    −{step}
+                  </button>
+                  <input
+                    ref={widthInputRef}
+                    id="calc-width-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={draftWidth}
+                    onChange={(e) => handleDraftWidthChange(e.target.value)}
+                    onKeyDown={(e) => handleInputKeyDown(e, 'width')}
+                    className="w-24 flex-1 min-w-0 px-2.5 py-1.5 text-center text-sm font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustWidth(step)}
+                    className="px-2 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  >
+                    +{step}
+                  </button>
+                </div>
               </div>
-              <div className="flex items-stretch gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => adjustWidth(-step)}
-                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-                >
-                  −{step}
-                </button>
-                <input
-                  id="calc-width-input"
-                  type="number"
-                  min={64}
-                  max={8192}
-                  step={step}
-                  value={width}
-                  onChange={(e) => handleWidthInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-base font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => adjustWidth(step)}
-                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-                >
-                  +{step}
-                </button>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="calc-height-input"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                  >
+                    Height (px)
+                  </label>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {height % step === 0 ? `÷${step} aligned` : `offset ${height % step}px`}
+                  </span>
+                </div>
+                <div className="flex items-stretch gap-1">
+                  <button
+                    type="button"
+                    onClick={() => adjustHeight(-step)}
+                    className="px-2 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  >
+                    −{step}
+                  </button>
+                  <input
+                    ref={heightInputRef}
+                    id="calc-height-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={draftHeight}
+                    onChange={(e) => handleDraftHeightChange(e.target.value)}
+                    onKeyDown={(e) => handleInputKeyDown(e, 'height')}
+                    className="w-24 flex-1 min-w-0 px-2.5 py-1.5 text-center text-sm font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => adjustHeight(step)}
+                    className="px-2 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  >
+                    +{step}
+                  </button>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={handleCalculate}
+                className="shrink-0 h-[34px] inline-flex items-center justify-center px-4 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap"
+              >
+                Calculate
+              </button>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  htmlFor="calc-height-input"
-                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Height (px)
-                </label>
-                <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                  {height % step === 0 ? `÷${step} aligned` : `offset ${height % step}px`}
-                </span>
-              </div>
-              <div className="flex items-stretch gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => adjustHeight(-step)}
-                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-                >
-                  −{step}
-                </button>
-                <input
-                  id="calc-height-input"
-                  type="number"
-                  min={64}
-                  max={8192}
-                  step={step}
-                  value={height}
-                  onChange={(e) => handleHeightInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-base font-mono font-semibold tabular-nums rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => adjustHeight(step)}
-                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-                >
-                  +{step}
-                </button>
-              </div>
-            </div>
+            {validationMessage && (
+              <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+                {validationMessage}
+              </p>
+            )}
           </div>
 
           {/* Grid Step Multiple Selector & Aspect Ratio Bar */}
@@ -333,8 +422,13 @@ export const ResolutionCalculator: React.FC<ResolutionCalculatorProps> = ({
                     key={m}
                     type="button"
                     onClick={() => {
+                      const minAllowed = Math.max(1, m);
+                      setValidationMessage(null);
                       onChangeStep(m);
-                      onChangeDimensions(snapToMultiple(width, m), snapToMultiple(height, m));
+                      onChangeDimensions(
+                        snapToMultiple(width, m, minAllowed, 8192),
+                        snapToMultiple(height, m, minAllowed, 8192)
+                      );
                     }}
                     className={`py-1.5 text-xs font-mono font-medium tabular-nums rounded-md transition-colors whitespace-nowrap ${
                       step === m
